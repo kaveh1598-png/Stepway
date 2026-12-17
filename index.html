@@ -22,6 +22,8 @@ button{font:inherit;color:inherit;background:none;border:0}
 .td{flex:1;display:grid;grid-template-columns:38% 1fr;gap:10px;min-height:0}
 .tl{position:relative;display:flex;flex-direction:column;min-height:0;justify-content:space-between}
 #clk,#tmp{font-size:13px;color:#cfcfcf}#top{position:fixed;z-index:20;left:calc(env(safe-area-inset-left,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px);top:env(safe-area-inset-top,0px);height:30px;display:flex;align-items:center;gap:12px}#sbar{display:flex;gap:2px}#sbar button{padding:2px 6px}
+#ver{margin-left:4px;color:#8793a3;font-weight:600;font-size:13px}
+
 .sheet{position:fixed;inset:0;background:#0b0e12;z-index:40;display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0)}.sheet #shb{flex:1;min-height:0;overflow:auto}#shx{position:absolute;right:14px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:41;width:40px;height:40px;border-radius:50%;background:#222a35;font-size:18px}
 .spdwrap{text-align:center;margin-top:18px;background:radial-gradient(ellipse at 50% 45%,#0b2a55 0%,transparent 70%);padding:6px 0}
 #spd{font-size:min(26vh,17vw);font-weight:500;line-height:1}.unit{font-size:15px;color:var(--mut)}
@@ -54,6 +56,8 @@ button{font:inherit;color:inherit;background:none;border:0}
 @media (orientation:portrait){.td{grid-template-columns:1fr}.grid{grid-template-columns:repeat(3,1fr)}.cards{grid-template-columns:1fr}}
 /* v5 compact sizing for iPhone 13 landscape */
 #top{height:22px;gap:8px;top:env(safe-area-inset-top,0px)}#sbar{gap:0}#sbar button{padding:1px 4px}#sbar svg{width:15px;height:15px}#clk,#tmp{font-size:12px}
+#ver{margin-left:4px;color:#8793a3;font-weight:600;font-size:12px}
+
 .page{top:calc(env(safe-area-inset-top,0px) + 22px);padding:4px 8px}
 .td{grid-template-columns:36% 1fr;gap:8px}
 .spdwrap{margin-top:2px;padding:0}.spdwrap #spd{font-size:min(21vh,12.5vw);line-height:1}.unit{font-size:12px}
@@ -65,6 +69,8 @@ button{font:inherit;color:inherit;background:none;border:0}
 .hd2 button{padding:5px 12px;font-size:11px}.grid button{height:66px}.chip{width:32px;height:32px}
 /* v6 tesla composition + iOS-style icons */
 #top{height:18px;gap:6px}#sbar svg{width:12px;height:12px}#sbar button{padding:0 3px}#clk,#tmp{font-size:11px}
+#ver{margin-left:4px;color:#8793a3;font-weight:600;font-size:11px}
+
 .page{top:calc(env(safe-area-inset-top,0px) + 18px)}
 .td{grid-template-columns:38% 1fr}
 .prnd{gap:16px;font-size:11px;color:#555}.prnd span.on{color:#fff;font-weight:700}.prnd #gear{font-size:10px;margin-left:6px}
@@ -226,7 +232,7 @@ button{font:inherit;color:inherit;background:none;border:0}
 .vb{width:calc(var(--u)*220)}
 </style></head><body>
 
-<div id="top"><div class="tl1"><span id="clk">--:--</span></div><div class="tr1"><div id="sbar"></div><span id="gpslbl" class="st-wait">GPS</span><span id="gbars"><i></i><i></i><i></i><i></i></span><span class="tl1"><span data-i="therm"></span><span id="tmp">--</span></span></div></div>
+<div id="top"><div class="tl1"><span id="clk">--:--</span><span id="ver">v31</span></div><div class="tr1"><div id="sbar"></div><span id="gpslbl" class="st-wait">GPS</span><span id="gbars"><i></i><i></i><i></i><i></i></span><span class="tl1"><span data-i="therm"></span><span id="tmp">--</span></span></div></div>
 <section class="page on" id="dash">
  <div id="mapbox"><div id="gl"></div><canvas id="map"></canvas></div><div class="fade"></div><div class="vl"></div><div class="vr"></div><svg class="carm" viewBox="-30 -46 60 92"><defs><linearGradient id="cbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c3cad4"/></linearGradient></defs>
  <ellipse cx="0" cy="6" rx="26" ry="42" fill="#000" opacity=".35"/>
@@ -384,7 +390,7 @@ function applyBright(){if(window.NATIVE){$('#dim').style.opacity=0;return NS?Mat
 if(mq.addEventListener)mq.addEventListener('change',applyBright);
 function openSet(){const auto=LS.get('bmode','a')==='a';
  openSheet(`<div style="padding:44px 24px 12px"><div class="lbl">BRIGHTNESS · ${window.NATIVE?'SYSTEM (real iPhone brightness)':auto?'AUTO (follows iPhone Light / Dark mode)':'MANUAL'}</div><input type="range" min="20" max="100" id="br" value="${applyBright()}" style="width:80%;margin:14px 0"><div><button class="sbtn" id="ba">${auto?'Auto is ON':'Use Auto'}</button> <button class="sbtn" id="vc" style="background:#222a35">Change VPN app</button> <button class="sbtn" id="off" style="background:#222a35">Offline maps</button></div>
- <div class="addr"><button class="sbtn" id="lbl" style="background:#222a35">${LS.get('lbl','en')==='en'?'Map labels: English only':'Map labels: English + local names'}</button></div><p class="val" style="font-size:11px;margin-top:12px">iPhone does not let web apps read or set the real screen brightness. Auto dims this app a little when the iPhone is in Dark Mode.</p><div class="val" style="margin-top:8px;font-size:11px">Smart Sandero v27</div></div>`);
+ <div class="addr"><button class="sbtn" id="lbl" style="background:#222a35">${LS.get('lbl','en')==='en'?'Map labels: English only':'Map labels: English + local names'}</button></div><p class="val" style="font-size:11px;margin-top:12px">iPhone does not let web apps read or set the real screen brightness. Auto dims this app a little when the iPhone is in Dark Mode.</p><div class="val" style="margin-top:8px;font-size:11px">Smart Sandero v31</div></div>`);
  $('#br').oninput=e=>{if(window.NATIVE){webkit.messageHandlers.native.postMessage({cmd:'brightness',value:e.target.value/100});return}LS.set('bmode','m');LS.set('bman',+e.target.value);applyBright()};
  $('#shb').onclick=e=>{if(e.target.id==='vc'){LS.set('vpn',null);openVpn()}else if(e.target.id==='ba'){LS.set('bmode','a');openSet()}else if(e.target.id==='off')openOffline();else if(e.target.id==='lbl'){setLabels(LS.get('lbl','en')==='en'?'fa':'en');openSet()}}}
 let weather=null,wxT=0;
@@ -635,7 +641,7 @@ function render(){
  navTick();pillUpdate();
  {const bad=glState==='fail',noTiles=glOK?(glErrs>8&&tilesGL===0):(tileFail>6&&!tileOK),t=$('#tmsg');
   t.textContent=noTiles?'Map tiles unavailable (blocked or offline)':'3D map unavailable, using basic map';t.style.display=(noTiles||bad)?'flex':'none';
-  $('#attr').textContent='v27'+(window.NATIVE?' app':'')+' · map: '+(glOK?'3D':bad?'basic':'loading')+' · © OpenFreeMap © OpenStreetMap'}$('#clk').textContent=new Date().toTimeString().slice(0,5);netUpdate();if(pos&&now()-wxT>600000)loadWx();
+  $('#attr').textContent='v31'+(window.NATIVE?' app':'')+' · map: '+(glOK?'3D':bad?'basic':'loading')+' · © OpenFreeMap © OpenStreetMap'}$('#clk').textContent=new Date().toTimeString().slice(0,5);netUpdate();if(pos&&now()-wxT>600000)loadWx();
  $('#tmp').textContent=weather&&now()-weather.at<1800000?Math.round(weather.temperature_2m)+'°C':'--'}
 setInterval(render,300);render();applyBright();loadGL();$('#rseg').innerHTML='<i></i>'.repeat(14);[...$('#rseg').children].slice(-2).forEach(e=>e.classList.add('red'));
 let fr=0;(function lp(){if(cur==='dash'&&(fr++&1)){glOK?updGL():drawMap()}requestAnimationFrame(lp)})();
