@@ -48,9 +48,9 @@ html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-fam
 .pill{position:absolute;top:calc(var(--st) + 42px);left:54%;transform:translateX(-50%);background:#0b121be6;border:1px solid var(--border);border-radius:14px;padding:10px 22px;text-align:center;z-index:20;cursor:pointer;backdrop-filter:blur(8px);color:#fff;font-size:14px;font-weight:700;touch-action:manipulation;min-width:170px}
 .pill small{display:block;font-size:10px;color:var(--muted);font-weight:400;margin-top:2px}
 .pill.highlight{background:#1e7bffe6;border-color:#4aa3ff}
-#nav-banner{position:absolute;top:calc(var(--st) + 95px);left:50%;transform:translateX(-50%);background:#0b121bf5;border:1px solid var(--blue);border-radius:14px;padding:10px 12px 10px 16px;display:none;align-items:center;gap:10px;z-index:25;backdrop-filter:blur(8px);max-width:92%;box-shadow:0 4px 20px #000a}
+.pill.highlight small{color:#dbe6ff}
+#nav-banner{position:absolute;top:calc(var(--st) + 100px);left:50%;transform:translateX(-50%);background:#0b121bf5;border:1px solid var(--blue);border-radius:14px;padding:10px 12px 10px 16px;display:none;align-items:center;gap:10px;z-index:25;backdrop-filter:blur(8px);max-width:92%;box-shadow:0 4px 20px #000a}
 #nav-banner.show{display:flex}
-#nav-banner .nicon{width:36px;height:36px;background:var(--blue);border-radius:50%;display:grid;place-items:center;font-size:17px;flex-shrink:0}
 #nav-banner .ntext{flex:1;min-width:0}
 #nav-banner .ntitle{font-weight:700;font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #nav-banner .nsub{font-size:10px;color:#cfd6df;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -127,10 +127,17 @@ html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-fam
 .result-item .rn{font-size:13px;font-weight:700;color:#fff;margin-bottom:2px}
 .result-item .ra{font-size:11px;color:var(--muted);line-height:1.3}
 .hint{font-size:11px;color:var(--muted);text-align:center;margin:8px 0 14px;line-height:1.5}
-#dbg-box{position:absolute;bottom:calc(var(--sb) + 70px);left:18px;background:#000c;color:#8a93a1;font-size:10px;padding:6px 10px;border-radius:6px;font-family:Menlo,monospace;z-index:15;pointer-events:none;max-width:70%;line-height:1.4}
+#dbg-box{display:none}
 .op-quality{display:flex;flex-direction:column;gap:4px;align-items:center}
 .op-quality b{font-size:15px;color:#fff}
 .op-quality small{font-size:11px;color:#cfd6df;font-weight:400}
+.smarker{width:34px;height:34px;background:#34c759;border:3px solid #fff;border-radius:50%;box-shadow:0 0 16px #34c759;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;font-family:-apple-system,sans-serif;text-shadow:0 1px 2px #0008}
+.cdot{width:18px;height:18px;border-radius:50%;background:#1e7bff;border:3px solid #fff;box-shadow:0 0 14px #1e7bff;animation:cdpulse 1.5s infinite}
+@keyframes cdpulse{
+  0%{box-shadow:0 0 14px #1e7bff, 0 0 0 0 rgba(30,123,255,0.6)}
+  70%{box-shadow:0 0 14px #1e7bff, 0 0 0 14px rgba(30,123,255,0)}
+  100%{box-shadow:0 0 14px #1e7bff, 0 0 0 0 rgba(30,123,255,0)}
+}
 @media(orientation:portrait){
   .vl{width:100%;height:50%;background:linear-gradient(#05080d 0%,rgba(5,8,13,.85) 60%,transparent 100%)}
   .hl{top:24%;left:50%;transform:translate(-50%,-50%)}
@@ -154,7 +161,7 @@ html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-fam
 <div id="top-bar">
   <div style="display:flex;align-items:center;gap:8px;pointer-events:auto">
     <span id="clock">--:--</span>
-    <span id="ver-badge">V66</span>
+    <span id="ver-badge">V68</span>
     <span id="net-badge">online</span>
   </div>
   <div class="status-icons">
@@ -199,7 +206,6 @@ html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-fam
   </div>
 
   <div id="nav-banner">
-    <div class="nicon">➡️</div>
     <div class="ntext">
       <div class="ntitle" id="nb-title">—</div>
       <div class="nsub" id="nb-sub">—</div>
@@ -230,7 +236,7 @@ html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-fam
     <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
   </button>
 
-  <div id="dbg-box">initializing…</div>
+  <div id="dbg-box"></div>
 </div>
 
 <div class="page" id="page-carplay">
@@ -347,7 +353,8 @@ function $(id){return document.getElementById(id)}
 var map=null,accuracyAdded=false;
 var gpsPos=null,lastPos=null,gpsWatch=null,gpsState='off',gpsT=0;
 var updateCount=0,voiceEnabled=false;
-var currentRoute=null,destName='',destMarker=null,navActive=false,lastSpokenDist=0;
+var currentRoute=null,destName='',destMarker=null,startMarker=null,currentDotMarker=null;
+var navActive=false,lastSpokenDist=0;
 var lastDestCoord=null;
 var navMode='follow';
 var speedEl=$('spd');
@@ -357,12 +364,12 @@ var dbg=$('dbg-box');
 var ua=navigator.userAgent||'';
 var isChrome=/CriOS|Chrome/.test(ua);
 var isSafari=/Safari/.test(ua)&&!isChrome;
-var STORAGE_KEY='sandero_route_v66';
-var OFFLINE_CACHE='sandero-offline-v66';
-var OFFLINE_META_KEY='sandero_offline_meta_v66';
+var STORAGE_KEY='sandero_route_v68';
+var OFFLINE_CACHE='sandero-offline-v68';
+var OFFLINE_META_KEY='sandero_offline_meta_v68';
 var offlineBusy=false,offlineCancel=false;
 
-function logDbg(msg){try{dbg.textContent=msg}catch(e){}}
+function logDbg(msg){try{if(dbg)dbg.textContent=msg}catch(e){}}
 
 function showPage(id){
   document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
@@ -403,23 +410,15 @@ setInterval(function(){
   $('clock').textContent=(h<10?'0':'')+h+':'+(m<10?'0':'')+m;
 },1000);
 
-/* ---------- Network indicator ---------- */
 function updateNetBadge(){
   var nb=$('net-badge');
   if(!nb)return;
   if(navigator.onLine){nb.textContent='online';nb.classList.remove('offline')}
   else{nb.textContent='offline';nb.classList.add('offline')}
 }
-window.addEventListener('online',function(){
-  updateNetBadge();
-  showToast('Back online',2000);
-});
-window.addEventListener('offline',function(){
-  updateNetBadge();
-  showToast('Offline — using cached tiles',3000);
-});
+window.addEventListener('online',function(){updateNetBadge();showToast('Back online',2000)});
+window.addEventListener('offline',function(){updateNetBadge();showToast('Offline — using cached tiles',3000)});
 
-/* ---------- Offline fetch override ---------- */
 function setupOfflineFetch(){
   if(window.__offlineFetchInstalled) return;
   window.__offlineFetchInstalled=true;
@@ -430,17 +429,35 @@ function setupOfflineFetch(){
         var cache=await caches.open(OFFLINE_CACHE);
         var urlStr=typeof input==='string'?input:(input instanceof Request?input.url:String(input));
         var cached=await cache.match(urlStr);
-        if(cached){
-          logDbg('cache: '+urlStr.slice(-30));
-          return cached.clone();
-        }
+        if(cached) return cached.clone();
       }
     }catch(e){}
     return origFetch.call(this,input,init);
   };
 }
 
-/* ---------- Pill button ---------- */
+function addStartMarker(lon,lat){
+  if(!map) return;
+  if(startMarker){try{startMarker.remove()}catch(e){}}
+  var el=document.createElement('div');
+  el.className='smarker';
+  el.textContent='S';
+  startMarker=new maplibregl.Marker({element:el,anchor:'center'}).setLngLat([lon,lat]).addTo(map);
+}
+function removeStartMarker(){
+  if(startMarker){try{startMarker.remove()}catch(e){};startMarker=null}
+}
+function updateCurrentDot(lon,lat){
+  if(!map) return;
+  if(!currentDotMarker){
+    var el=document.createElement('div');
+    el.className='cdot';
+    currentDotMarker=new maplibregl.Marker({element:el,anchor:'center'}).setLngLat([lon,lat]).addTo(map);
+  }else{
+    currentDotMarker.setLngLat([lon,lat]);
+  }
+}
+
 function onPillClick(){
   if(!currentRoute){openSearchModal()}
   else if(navMode==='follow'){setNavMode('view')}
@@ -464,28 +481,24 @@ function updatePillText(){
   }
 }
 
-/* ---------- Save button → offline modal ---------- */
 function saveCurrentRoute(){
   if(!currentRoute){
-    showToast('Select a destination first', 3000);
+    showToast('Select a destination first',3000);
     return;
   }
   if(!('caches' in window)){
-    showToast('Cache API not supported in this browser', 4000);
+    showToast('Cache API not supported',4000);
     return;
   }
   if(!navigator.onLine){
-    showToast('Connect to internet first to save tiles', 4000);
+    showToast('Connect to internet first',4000);
     return;
   }
   openModal('offline-modal');
 }
 
-/* ---------- Offline cache plans ---------- */
 var OFFLINE_PLANS={
-  quick:{name:'Quick',plan:[
-    {z:10,buffer:1},{z:11,buffer:1}
-  ]},
+  quick:{name:'Quick',plan:[{z:10,buffer:1},{z:11,buffer:1}]},
   normal:{name:'Normal',plan:[
     {z:10,buffer:1},{z:11,buffer:1},{z:12,buffer:1},{z:13,buffer:0},{z:14,buffer:0}
   ]},
@@ -495,7 +508,6 @@ var OFFLINE_PLANS={
   ]}
 };
 
-/* ---------- Offline cache functions ---------- */
 function lonLatToTile(lon,lat,z){
   var n=1<<z;
   var x=Math.floor((lon+180)/360*n);
@@ -525,17 +537,16 @@ function densifyRoute(coords,maxStep){
 
 function tilesAlongRoute(coords,plan){
   var set=new Set();
-  var dense=densifyRoute(coords, 500);
+  var dense=densifyRoute(coords,500);
   for(var i=0;i<dense.length;i++){
     var coord=dense[i];
     for(var j=0;j<plan.length;j++){
       var p=plan[j];
-      var cx=lonLatToTile(coord[0],coord[1],p.z)[0];
-      var cy=lonLatToTile(coord[0],coord[1],p.z)[1];
+      var t=lonLatToTile(coord[0],coord[1],p.z);
       var n=1<<p.z;
       for(var dx=-p.buffer;dx<=p.buffer;dx++){
         for(var dy=-p.buffer;dy<=p.buffer;dy++){
-          var x=cx+dx,y=cy+dy;
+          var x=t[0]+dx,y=t[1]+dy;
           if(x>=0&&y>=0&&x<n&&y<n) set.add(p.z+'/'+x+'/'+y);
         }
       }
@@ -551,7 +562,6 @@ function updateOfflineProgress(title,status,pct){
     if(typeof pct==='number') $('op-bar').style.width=Math.min(100,pct)+'%';
   }catch(e){}
 }
-
 function cancelOfflineCache(){
   offlineCancel=true;
   updateOfflineProgress('Cancelling...','Stopping downloads',0);
@@ -563,16 +573,13 @@ async function startOfflineCache(level){
     showToast('No route',2000);return;
   }
   closeModal('offline-modal');
-  offlineBusy=true;
-  offlineCancel=false;
+  offlineBusy=true;offlineCancel=false;
   openModal('offline-progress');
   updateOfflineProgress('Preparing...','Fetching style',0);
 
   var cache=await caches.open(OFFLINE_CACHE);
-  var planKey=level;
   var plan=OFFLINE_PLANS[level].plan;
 
-  /* 1. Cache style */
   var styleUrl='https://tiles.openfreemap.org/styles/liberty';
   var style;
   try{
@@ -583,11 +590,9 @@ async function startOfflineCache(level){
     await cache.put(styleUrl,new Response(styleText,{headers:{'Content-Type':'application/json'}}));
   }catch(e){
     updateOfflineProgress('Error','Style: '+e.message,0);
-    offlineBusy=false;
-    return;
+    offlineBusy=false;return;
   }
 
-  /* 2. Cache sprite */
   if(style.sprite){
     updateOfflineProgress('Caching sprites...','',5);
     for(var suffix of ['.json','.png','@2x.json','@2x.png']){
@@ -598,7 +603,6 @@ async function startOfflineCache(level){
     }
   }
 
-  /* 3. Cache glyphs */
   if(style.glyphs){
     updateOfflineProgress('Caching fonts...','',8);
     var fonts=new Set();
@@ -611,7 +615,7 @@ async function startOfflineCache(level){
         }
       }
     }
-    var fontList=Array.from(fonts).slice(0,10); /* limit to first 10 */
+    var fontList=Array.from(fonts).slice(0,10);
     for(var f of fontList){
       for(var range of ['0-255','256-511']){
         try{
@@ -623,7 +627,6 @@ async function startOfflineCache(level){
     }
   }
 
-  /* 4. Get tile URL template */
   var vs=Object.keys(style.sources).find(function(k){return style.sources[k].type==='vector'});
   if(!vs){updateOfflineProgress('Error','No vector source',0);offlineBusy=false;return}
   var tileUrl=style.sources[vs].tiles&&style.sources[vs].tiles[0];
@@ -638,16 +641,13 @@ async function startOfflineCache(level){
   }
   if(!tileUrl){updateOfflineProgress('Error','No tile URL',0);offlineBusy=false;return}
 
-  /* 5. Compute tiles */
   updateOfflineProgress('Computing tiles...','',12);
-  var tileList=tilesAlongRoute(currentRoute.geometry.coordinates, plan);
+  var tileList=tilesAlongRoute(currentRoute.geometry.coordinates,plan);
   var total=tileList.length;
   logDbg('Offline: '+total+' tiles');
-  updateOfflineProgress('Downloading tiles...','0 / '+total+' · 0%',15);
+  updateOfflineProgress('Downloading tiles...','0 / '+total+' · 15%',15);
 
-  /* 6. Download tiles in batches */
-  var done=0,failed=0;
-  var batchSize=6;
+  var done=0,failed=0,batchSize=6;
   var startTime=Date.now();
 
   for(var bi=0;bi<tileList.length;bi+=batchSize){
@@ -655,8 +655,7 @@ async function startOfflineCache(level){
     var batch=tileList.slice(bi,bi+batchSize);
     await Promise.all(batch.map(async function(t){
       var p=t.split('/');
-      var z=p[0],x=p[1],y=p[2];
-      var url=tileUrl.replace('{z}',z).replace('{x}',x).replace('{y}',y);
+      var url=tileUrl.replace('{z}',p[0]).replace('{x}',p[1]).replace('{y}',p[2]);
       try{
         var existing=await cache.match(url);
         if(existing){done++;return}
@@ -670,23 +669,16 @@ async function startOfflineCache(level){
     var rate=(done+failed)/Math.max(1,elapsed);
     var remaining=Math.max(0,(total-done-failed)/Math.max(0.1,rate));
     var etaStr=remaining<60?Math.round(remaining)+'s':Math.round(remaining/60)+'m';
-    updateOfflineProgress(
-      'Downloading tiles...',
-      done+' / '+total+' · '+pct+'% · ETA '+etaStr,
-      pct
-    );
-    /* small pause every 30 tiles to avoid rate limit */
+    updateOfflineProgress('Downloading tiles...',done+' / '+total+' · '+pct+'% · ETA '+etaStr,pct);
     if(bi>0 && bi%30===0) await new Promise(function(r){setTimeout(r,40)});
   }
 
-  /* 7. Save metadata */
   try{
     localStorage.setItem(OFFLINE_META_KEY,JSON.stringify({
       level:level,total:total,done:done,failed:failed,ts:Date.now()
     }));
   }catch(e){}
 
-  /* 8. Done */
   offlineBusy=false;
   if(offlineCancel){
     updateOfflineProgress('Cancelled',done+' / '+total+' saved',pct);
@@ -697,12 +689,11 @@ async function startOfflineCache(level){
     var sb=$('save-btn');
     if(sb){sb.classList.add('saved');sb.textContent='✅'}
     setTimeout(function(){closeModal('offline-progress')},2000);
-    showToast('<b>Route saved for offline ✓</b><br>'+done+' tiles<br>Go offline — map still works', 5000);
+    showToast('<b>Route saved for offline ✓</b><br>'+done+' tiles<br>Go offline — map still works',5000);
   }
   updateCacheInfo();
 }
 
-/* ---------- Cache info in settings ---------- */
 async function updateCacheInfo(){
   var box=$('cache-info');
   if(!box) return;
@@ -734,16 +725,15 @@ async function clearOfflineCache(){
   try{
     await caches.delete(OFFLINE_CACHE);
     try{localStorage.removeItem(OFFLINE_META_KEY)}catch(e){}
-    showToast('Offline cache cleared', 2500);
+    showToast('Offline cache cleared',2500);
     var sb=$('save-btn');
     if(sb){sb.classList.remove('saved');sb.textContent='💾'}
     updateCacheInfo();
   }catch(e){
-    showToast('Error: '+e.message, 3000);
+    showToast('Error: '+e.message,3000);
   }
 }
 
-/* ---------- Nav mode ---------- */
 function setNavMode(mode){
   navMode=mode;
   var mapPage=$('page-map');
@@ -755,20 +745,32 @@ function setNavMode(mode){
     mapPage.classList.remove('view-mode');
     if(gpsPos&&map){
       updateMapForGPS(gpsPos.lat,gpsPos.lon,gpsPos.spd||0,gpsPos.hdg,true);
+    }else if(currentRoute&&currentRoute.geometry&&currentRoute.geometry.coordinates&&currentRoute.geometry.coordinates.length>0&&map){
+      var start=currentRoute.geometry.coordinates[0];
+      var w=window.innerWidth,h=window.innerHeight;
+      var carX=(w>h)?0.55:0.50;
+      var carY=(w>h)?0.60:0.65;
+      try{
+        map.easeTo({
+          center:[start[0],start[1]],
+          offset:[(carX-0.5)*w,(carY-0.5)*h],
+          zoom:16.5,pitch:60,bearing:0,duration:800
+        });
+      }catch(e){}
+      showToast('Waiting for GPS position...',2500);
     }
     if(navActive&&gpsPos) updateNavInfo();
   }
   updatePillText();
+  logDbg('mode: '+navMode);
 }
 
-/* ---------- Storage ---------- */
 function saveRouteToStorage(geo,destCoord,name){
   try{
     localStorage.setItem(STORAGE_KEY,JSON.stringify({
       geo:geo,dest:destCoord,name:name,ts:Date.now()
     }));
-    logDbg('Route saved to storage');
-  }catch(e){logDbg('Storage save error: '+e.message)}
+  }catch(e){logDbg('Storage error: '+e.message)}
 }
 function loadSavedRoute(){
   try{
@@ -786,6 +788,10 @@ function restoreRouteFromStorage(){
     lastDestCoord=saved.dest;
     addDestMarker(saved.dest[0],saved.dest[1]);
   }
+  if(currentRoute.geometry&&currentRoute.geometry.coordinates&&currentRoute.geometry.coordinates.length>0){
+    var start=currentRoute.geometry.coordinates[0];
+    addStartMarker(start[0],start[1]);
+  }
   drawRoute(currentRoute);
   navActive=true;
   setNavMode('view');
@@ -793,7 +799,6 @@ function restoreRouteFromStorage(){
   logDbg('Route restored: '+destName);
 }
 
-/* ---------- Map ---------- */
 async function initMap(){
   if(typeof maplibregl==='undefined'){logDbg('MapLibre missing');return}
   var style;
@@ -819,7 +824,7 @@ async function initMap(){
     logDbg('Style OK, '+count+' EN layers');
   }catch(e){
     style='https://tiles.openfreemap.org/styles/liberty';
-    logDbg('Style FAIL — offline and not cached');
+    logDbg('Style FAIL');
   }
   try{
     map=new maplibregl.Map({
@@ -840,6 +845,9 @@ async function initMap(){
           zoom:16.5,pitch:60,bearing:0,duration:0
         });
       }catch(e){}
+      if(gpsPos){
+        updateCurrentDot(gpsPos.lon,gpsPos.lat);
+      }
       setTimeout(restoreRouteFromStorage,300);
     });
   }catch(e){logDbg('Map error: '+e.message)}
@@ -851,6 +859,16 @@ function recenterMap(){
     fitToRoute();
   }else if(gpsPos&&map){
     updateMapForGPS(gpsPos.lat,gpsPos.lon,gpsPos.spd||0,gpsPos.hdg,true);
+  }else if(navMode==='follow'&&currentRoute&&currentRoute.geometry&&currentRoute.geometry.coordinates.length>0&&map){
+    var start=currentRoute.geometry.coordinates[0];
+    var w=window.innerWidth,h=window.innerHeight;
+    var carX=(w>h)?0.55:0.50;
+    var carY=(w>h)?0.60:0.65;
+    map.easeTo({
+      center:[start[0],start[1]],
+      offset:[(carX-0.5)*w,(carY-0.5)*h],
+      zoom:16.5,pitch:60,bearing:0,duration:800
+    });
   }
 }
 
@@ -882,12 +900,15 @@ function fitToRoute(){
     if(c[0]<minLon)minLon=c[0];if(c[0]>maxLon)maxLon=c[0];
     if(c[1]<minLat)minLat=c[1];if(c[1]>maxLat)maxLat=c[1];
   }
+  if(gpsPos){
+    if(gpsPos.lon<minLon)minLon=gpsPos.lon;if(gpsPos.lon>maxLon)maxLon=gpsPos.lon;
+    if(gpsPos.lat<minLat)minLat=gpsPos.lat;if(gpsPos.lat>maxLat)maxLat=gpsPos.lat;
+  }
   try{
-    map.fitBounds([[minLon,minLat],[maxLon,maxLat]],{padding:80,pitch:0,bearing:0,duration:800});
+    map.fitBounds([[minLon,minLat],[maxLon,maxLat]],{padding:90,pitch:0,bearing:0,duration:800});
   }catch(e){}
 }
 
-/* ---------- GPS ---------- */
 function startGPS(){
   hideGPSHelp();
   if(!navigator.geolocation){gpsEl.textContent='NO GPS';gpsEl.className='gps-txt err';return}
@@ -945,12 +966,14 @@ function onGPSSuccess(p){
   rsegBars.forEach(function(b,i){if(i<bars)b.classList.add('on');else b.classList.remove('on')});
 
   if(map){
+    updateCurrentDot(lon,lat);
+    if(acc<=200) addAccuracyCircle(lon,lat,acc);
+
     if(navMode==='follow'){
       var moveDist=lastPos?haversine(lastPos.lon,lastPos.lat,lon,lat):999;
       var shouldUpdate=wasFirst||moveDist>3||spd>5;
       if(shouldUpdate) updateMapForGPS(lat,lon,spd,hdg,wasFirst);
     }
-    if(acc<=200) addAccuracyCircle(lon,lat,acc);
   }
   lastPos={lat:lat,lon:lon,t:p.timestamp};
   if(navActive&&navMode==='follow') updateNavInfo();
@@ -1027,7 +1050,6 @@ document.addEventListener('visibilitychange',function(){
   if(!document.hidden&&gpsState!=='err') startGPS();
 });
 
-/* ---------- Search ---------- */
 var searchResults=[];
 function searchDestination(){
   var q=$('dest-input').value.trim();
@@ -1083,7 +1105,6 @@ function searchDestination(){
   }
 }
 
-/* ---------- Route ---------- */
 function startRouteTo(lon,lat,name){
   logDbg('startRouteTo '+name);
   if(!gpsPos){alert('Enable GPS first');return}
@@ -1105,6 +1126,10 @@ function startRouteTo(lon,lat,name){
         navActive=true;
         drawRoute(currentRoute);
         addDestMarker(lon,lat);
+        if(currentRoute.geometry.coordinates.length>0){
+          var start=currentRoute.geometry.coordinates[0];
+          addStartMarker(start[0],start[1]);
+        }
         saveRouteToStorage(currentRoute,[lon,lat],name);
         $('search-results').innerHTML='';
         $('dest-input').value='';
@@ -1114,7 +1139,7 @@ function startRouteTo(lon,lat,name){
         updatePillText();
         var sb=$('save-btn');
         if(sb){sb.classList.remove('saved');sb.textContent='💾'}
-        showToast('<b>Route ready ✓</b><br>Tap 💾 to save for offline<br>Tap FOLLOW CAR to navigate', 5000);
+        showToast('<b>Route ready ✓</b><br>Green S = start · Blue dot = you<br>Tap 💾 to save · FOLLOW CAR to navigate',6000);
       }catch(e){
         logDbg('OSRM parse: '+e.message);
         showNavBanner('Route error','Check internet');
@@ -1163,6 +1188,7 @@ function stopNavigation(){
     try{if(map.getSource('active-route'))map.removeSource('active-route')}catch(e){}
   }
   if(destMarker){try{destMarker.remove()}catch(e){}destMarker=null}
+  removeStartMarker();
   hideNavBanner();
   try{localStorage.removeItem(STORAGE_KEY)}catch(e){}
   setNavMode('follow');
@@ -1247,7 +1273,6 @@ function showGPSHelp(){
 }
 function hideGPSHelp(){$('gps-help-modal').classList.remove('open')}
 
-/* ---------- Boot ---------- */
 window.addEventListener('load',function(){
   logDbg('load fired');
   updateNetBadge();
