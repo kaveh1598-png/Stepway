@@ -226,7 +226,7 @@ button{font:inherit;color:inherit;background:none;border:0}
 .vb{width:calc(var(--u)*220)}
 </style></head><body>
 
-<div id="top"><div class="tl1"><span id="clk">--:--</span></div><div class="tr1"><div id="sbar"></div><span id="gpslbl" class="st-wait">GPS</span><span id="gbars"><i></i><i></i><i></i><i></i></span><span class="tl1"><span data-i="therm"></span><span id="tmp">--</span></span></div></div>
+<div id="top"><div class="tl1"><span id="clk">--:--</span><span id="ver">v36</span></div><div class="tr1"><div id="sbar"></div><span id="gpslbl" class="st-wait">GPS</span><span id="gbars"><i></i><i></i><i></i><i></i></span><span class="tl1"><span data-i="therm"></span><span id="tmp">--</span></span></div></div>
 <section class="page on" id="dash">
  <div id="mapbox"><div id="gl"></div><canvas id="map"></canvas></div><div class="fade"></div><div class="vl"></div><div class="vr"></div><svg class="carm" viewBox="-30 -46 60 92"><defs><linearGradient id="cbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c3cad4"/></linearGradient></defs>
  <ellipse cx="0" cy="6" rx="26" ry="42" fill="#000" opacity=".35"/>
@@ -310,7 +310,7 @@ function setV(id,v){const e=$(id);e.textContent=v==null?'--':v;e.className=v==nu
 const cls=(e,s)=>{e.classList.remove('st-off','st-ok','st-wait','st-err','st-unk');e.classList.add('st-'+s)};
 // pages
 let cur='dash',prev='dash';
-function go(p,push){if(push===undefined)push=true;if(p==='back')p=prev;if(p==='info'&&cur!=='info')prev=cur;cur=p;$$('.page').forEach(e=>e.classList.toggle('on',e.id===p));if(push){try{history.pushState({page:p},'',location.pathname+'#'+p)}catch(e){}}requestAnimationFrame(()=>{sizeMap();if(gl&&glOK)gl.resize()})}
+function go(p){if(p==='back')p=prev;if(p==='info'&&cur!=='info')prev=cur;cur=p;$$('.page').forEach(e=>e.classList.toggle('on',e.id===p));requestAnimationFrame(()=>{sizeMap();if(gl&&glOK)gl.resize()})}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t)go(t.dataset.go)});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;if(a==='dash')go('dash');else if(a==='nav')openNav();else if(a==='phone')openDial();else if(a==='music'){let h=false;document.addEventListener('visibilitychange',()=>h=document.hidden,{once:true});location.href='vlc://';setTimeout(()=>{if(!h&&!document.hidden)toast('VLC did not open. Install VLC for Mobile from the App Store.')},1500)}});
 let sx=null;document.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
@@ -372,16 +372,10 @@ function drawMap(){const w=cv.clientWidth,h=cv.clientHeight;cx.fillStyle='#0c0f1
  cx.strokeStyle='#9bb5e0';cx.lineWidth=3;cx.beginPath();trail.forEach((p,i)=>{const q=px(p.lat,p.lon);i?cx.lineTo(q.x-c.x,q.y-c.y):cx.moveTo(q.x-c.x,q.y-c.y)});cx.stroke();cx.restore();
  }
 // sheets: camera / weather / settings
-function openSheet(h){$('#shb').innerHTML=h;$('#sheet').style.display='flex';try{history.pushState({page:cur,sheet:true},'',location.pathname+'#sheet')}catch(e){}}
+function openSheet(h){$('#shb').innerHTML=h;$('#sheet').style.display='flex'}
 let camS=null;
-function doCloseSheet(){$('#sheet').style.display='none';if(camS){camS.getTracks().forEach(t=>t.stop());camS=null}$('#shb').innerHTML='';$('#shb').onclick=null}
-function closeSheet(){if(document.getElementById('sheet').style.display==='flex'){try{history.back()}catch(e){doCloseSheet()}}else{doCloseSheet()}}
+function closeSheet(){$('#sheet').style.display='none';if(camS){camS.getTracks().forEach(t=>t.stop());camS=null}$('#shb').innerHTML='';$('#shb').onclick=null}
 $('#shx').onclick=closeSheet;
-if(!history.state)try{history.replaceState({page:cur},'',location.pathname+'#'+cur)}catch(e){}
-window.addEventListener('popstate',function(e){const st=e.state||{page:'dash'};const sheetOpen=$('#sheet').style.display==='flex';if(sheetOpen&&!st.sheet){doCloseSheet();return}go(st.page||'dash',false)});
-let wasHidden=false;
-document.addEventListener('visibilitychange',function(){if(document.hidden){wasHidden=true;return}if(wasHidden){wasHidden=false;if(document.getElementById('sheet').style.display!=='flex'&&cur!=='dash'){go('launch')}}});
-window.addEventListener('pageshow',function(e){if(e.persisted&&document.getElementById('sheet').style.display!=='flex'){go('launch')}});
 async function openCam(){openSheet('<video id="cvid" autoplay playsinline muted style="width:100%;height:100%;object-fit:contain"></video>');
  try{camS=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});$('#cvid').srcObject=camS}
  catch(e){$('#shb').innerHTML='<p style="padding:24px">Camera unavailable ('+e.name+'). Allow Camera for this site in Safari.</p>'}}
