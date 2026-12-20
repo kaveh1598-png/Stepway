@@ -1,5 +1,5 @@
 // Smart Sandero service worker: keeps the app and map files for offline use.
-const V = 'sandero-v35';
+const V = 'sandero-v36';
 const MAP_HOSTS = ['tiles.openfreemap.org', 'cdn.jsdelivr.net', 'unpkg.com', 'cdnjs.cloudflare.com'];
 self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
