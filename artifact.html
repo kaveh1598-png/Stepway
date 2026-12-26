@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B737-300 Performance Inflight (CFM56-3 20K)</title>
+  <style>
+    :root {
+      --bg-cockpit: #0a0e14;
+      --bg-panel: #121820;
+      --bg-card: #1a2330;
+      --bg-card-hover: #223042;
+      --border: #26354a;
+      --cyan: #00d2ff;
+      --green: #00e676;
+      --amber: #ffb300;
+      --red: #ff3d00;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --mono: "SF Mono", "Consolas", monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg-cockpit); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    
+    header { background: var(--bg-panel); border-bottom: 2px solid var(--border); padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .header-title { font-size: 1.15rem; font-weight: 700; color: var(--cyan); }
+    .header-tags { display: flex; gap: 8px; font-size: 0.75rem; font-family: var(--mono); }
+    .tag { background: #070a0e; border: 1px solid var(--border); padding: 4px 8px; border-radius: 4px; color: var(--green); }
+    
+    .nav-bar { background: #0e131a; padding: 10px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; font-size: 0.85rem; }
+    .nav-btn { background: var(--bg-card); border: 1px solid var(--border); color: var(--text); padding: 6px 14px; border-radius: 4px; cursor: pointer; }
+    .nav-btn:hover { background: var(--bg-card-hover); border-color: var(--cyan); }
+    .breadcrumbs { color: var(--muted); display: flex; gap: 8px; }
+    .breadcrumbs .active { color: var(--cyan); font-weight: 600; }
+    
+    main { flex: 1; padding: 24px; max-width: 1200px; width: 100%; margin: 0 auto; }
+    
+    /* PORTAL GRID */
+    .portal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 30px; }
+    @media (max-width: 768px) { .portal-grid { grid-template-columns: 1fr; } }
+    .portal-card { background: var(--bg-panel); border: 2px solid var(--border); border-radius: 12px; padding: 32px 24px; cursor: pointer; text-align: center; transition: 0.2s; position: relative; }
+    .portal-card.normal { border-top: 5px solid var(--green); }
+    .portal-card.non-normal { border-top: 5px solid var(--amber); }
+    .portal-card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,0.6); }
+    .portal-icon { width: 70px; height: 70px; border-radius: 50%; margin: 0 auto 18px; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold; }
+    .normal .portal-icon { background: rgba(0,230,118,0.1); color: var(--green); border: 2px solid var(--green); }
+    .non-normal .portal-icon { background: rgba(255,179,0,0.1); color: var(--amber); border: 2px solid var(--amber); }
+    .portal-title { font-size: 1.35rem; font-weight: 700; margin-bottom: 6px; }
+    .portal-range { font-family: var(--mono); font-size: 0.85rem; color: var(--cyan); margin-bottom: 12px; }
+    .portal-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+
+    /* SECTIONS & ACCORDIONS */
+    .section-title { font-size: 1.3rem; font-weight: 700; color: var(--cyan); margin-bottom: 20px; }
+    .group-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 16px; overflow: hidden; }
+    .group-header { background: #151d28; padding: 14px 18px; font-weight: 700; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .group-header:hover { background: #1a2432; }
+    .sub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; padding: 14px; }
+    .sub-item { background: var(--bg-card); border: 1px solid var(--border); padding: 12px 14px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.15s; }
+    .sub-item:hover { background: var(--bg-card-hover); border-color: var(--cyan); }
+    .item-code { font-family: var(--mono); font-size: 0.75rem; color: var(--cyan); background: #0a0e14; padding: 2px 6px; border-radius: 4px; }
+
+    /* CALCULATOR */
+    .calc-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; padding: 24px; max-width: 600px; margin: 0 auto; }
+    .calc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+    .calc-field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+    .calc-field input, .calc-field select { width: 100%; background: #0a0e14; border: 1px solid var(--border); color: var(--text); padding: 10px; border-radius: 4px; font-family: var(--mono); font-size: 1rem; }
+    .calc-result { background: #070a0e; border-left: 4px solid var(--green); padding: 16px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+    .val-speed { font-size: 2rem; font-family: var(--mono); font-weight: 700; color: var(--green); }
+    .limit-warn { background: rgba(255,61,0,0.15); border: 1px solid var(--red); color: #ff8a80; padding: 10px; border-radius: 4px; font-size: 0.8rem; margin-top: 12px; display: none; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <div class="header-title">B737-300 / CFM56-3 (20K) INFLIGHT PERFORMANCE</div>
+      <div style="font-size:0.75rem; color:var(--muted); margin-top:2px;">FCOM Section PI (KG) — Tail SUR-14</div>
+    </div>
+    <div class="header-tags">
+      <div class="tag">ENGINE: 20K</div>
+      <div class="tag">FAA / EU-OPS</div>
+    </div>
+  </header>
+
+  <div class="nav-bar">
+    <button class="nav-btn" id="btn-back" onclick="navTo('home')" style="display:none;">◀ Home</button>
+    <div class="breadcrumbs" id="crumbs"><span>Home</span></div>
+  </div>
+
+  <main>
+    <!-- HOME SCREEN (2 BIG PORTALS) -->
+    <div id="scr-home">
+      <div class="portal-grid">
+        <div class="portal-card normal" onclick="navTo('normal')">
+          <div class="portal-icon">NORM</div>
+          <div class="portal-title">NORMAL OPERATIONS</div>
+          <div class="portal-range">PI.10.1 — PI.12.3</div>
+          <div class="portal-desc">
+            • General (Takeoff speeds, V1 MCG, VREF, Recommended Speeds)<br>
+            • All Engine (LRC Altitude, Cruise Control, Descent, Holding)<br>
+            • Advisory Normal Configuration Landing Distance
+          </div>
+        </div>
+
+        <div class="portal-card non-normal" onclick="navTo('non-normal')">
+          <div class="portal-icon">NON-N</div>
+          <div class="portal-title">NON-NORMAL OPERATIONS</div>
+          <div class="portal-range">PI.12.4 — PI.16.12</div>
+          <div class="portal-desc">
+            • Advisory Non-Normal Landing Distances (Flaps Up, System Failures)<br>
+            • Engine Inoperative & Driftdown Capability<br>
+            • PMC OFF Speeds & Adjustments<br>
+            • Gear Down Operations & Advisory Text
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NORMAL SUBMENU -->
+    <div id="scr-normal" style="display:none;">
+      <div class="section-title">NORMAL OPERATIONS (PI.10.1 — PI.12.3)</div>
+      
+      <div class="group-box">
+        <div class="group-header">1. GENERAL (PI.10)</div>
+        <div class="sub-grid">
+          <div class="sub-item" onclick="openCalc('vref')">
+            <div><strong>Landing VREF Speed</strong><div style="color:var(--green);font-size:0.75rem;">● Live Calculator</div></div>
+            <span class="item-code">PI.10.3</span>
+          </div>
+          <div class="sub-item" onclick="openCalc('takeoff')">
+            <div><strong>Takeoff Speeds (V1, VR, V2)</strong></div>
+            <span class="item-code">PI.10.1</span>
+          </div>
+          <div class="sub-item" onclick="alert('V1(MCG) & Adjustments selected.')">
+            <div><strong>V1(MCG) & Clearway</strong></div>
+            <span class="item-code">PI.10.2</span>
+          </div>
+          <div class="sub-item" onclick="alert('Recommended Maneuvering Speeds selected.')">
+            <div><strong>Maneuvering Speeds</strong></div>
+            <span class="item-code">PI.10.4</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="group-box">
+        <div class="group-header">2. ALL ENGINE (PI.11)</div>
+        <div class="sub-grid">
+          <div class="sub-item" onclick="alert('LRC Maximum Operating Altitude selected.')">
+            <div><strong>LRC Max Altitude</strong></div>
+            <span class="item-code">PI.11.1</span>
+          </div>
+          <div class="sub-item" onclick="alert('LRC Control selected.')">
+            <div><strong>LRC Cruise Control</strong></div>
+            <span class="item-code">PI.11.2</span>
+          </div>
+          <div class="sub-item" onclick="alert('Descent Profiles selected.')">
+            <div><strong>Descent Planning</strong></div>
+            <span class="item-code">PI.11.5</span>
+          </div>
+          <div class="sub-item" onclick="alert('Holding Planning selected.')">
+            <div><strong>Holding Speeds & Fuel</strong></div>
+            <span class="item-code">PI.11.6</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="group-box">
+        <div class="group-header">3. ADVISORY NORMAL LANDING DISTANCE (PI.12.1 — PI.12.3)</div>
+        <div class="sub-grid">
+          <div class="sub-item" onclick="alert('Normal Configuration Landing Distance selected.')">
+            <div><strong>Normal Landing Distance (Dry/Wet)</strong></div>
+            <span class="item-code">PI.12.1–12.3</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NON-NORMAL SUBMENU -->
+    <div id="scr-non-normal" style="display:none;">
+      <div class="section-title">NON-NORMAL OPERATIONS (PI.12.4 — PI.16.12)</div>
+
+      <div class="group-box">
+        <div class="group-header">1. ADVISORY NON-NORMAL LANDING DISTANCE (PI.12.4 — PI.12.24)</div>
+        <div class="sub-grid">
+          <div class="sub-item" onclick="alert('All Flaps Up Landing Distance selected.')">
+            <div><strong>All Flaps Up Landing</strong></div>
+            <span class="item-code">PI.12.4</span>
+          </div>
+          <div class="sub-item" onclick="alert('Antiskid Inoperative selected.')">
+            <div><strong>Antiskid Inoperative (Flaps 15/30/40)</strong></div>
+            <span class="item-code">PI.12.5–12.7</span>
+          </div>
+          <div class="sub-item" onclick="alert('Loss of System A / B selected.')">
+            <div><strong>Loss of System A or B</strong></div>
+            <span class="item-code">PI.12.10–12.13</span>
+          </div>
+          <div class="sub-item" onclick="alert('One Engine Inoperative Landing selected.')">
+            <div><strong>One Engine Inoperative (Flaps 15)</strong></div>
+            <span class="item-code">PI.12.15</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="group-box">
+        <div class="group-header">2. ENGINE INOPERATIVE (PI.13)</div>
+        <div class="sub-grid">
+          <div class="sub-item" onclick="alert('Driftdown Speed & Level-off selected.')">
+            <div><strong>Driftdown Speed & Level Off Altitude</strong></div>
+            <span class="item-code">PI.13.5</span>
+          </div>
+          <div class="sub-item" onclick="alert('OEI LRC Altitude Capability selected.')">
+            <div><strong>OEI LRC Altitude Capability</strong></div>
+            <span class="item-code">PI.13.7</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="group-box">
+        <div class="group-header">3. PMC OFF (PI.14)</div>
+        <div class="sub-grid">
+          <div class="sub-item" onclick="alert('PMC OFF Takeoff & Speeds selected.')">
+            <div><strong>PMC OFF Takeoff & Speeds Adjustment</strong></div>
+            <span class="item-code">PI.14.1–14.3</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="group-box">
+        <div class="group-header">4. GEAR DOWN & ADVISORY TEXT (PI.15 — PI.16)</div>
+        <div class="sub-grid">
+          <div class="sub-item" onclick="alert('Gear Down Performance selected.')">
+            <div><strong>Gear Down Cruise & Altitude Capability</strong></div>
+            <span class="item-code">PI.15.1</span>
+          </div>
+          <div class="sub-item" onclick="alert('Advisory Text Notes selected.')">
+            <div><strong>Advisory Performance Text Notes</strong></div>
+            <span class="item-code">PI.16.1–16.12</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VREF CALCULATOR -->
+    <div id="scr-calc-vref" style="display:none;">
+      <div class="calc-box">
+        <h3 style="color:var(--cyan); margin-bottom:4px;">LANDING VREF CALCULATOR (PI.10.3)</h3>
+        <p style="font-size:0.75rem; color:var(--muted); margin-bottom:16px;">CFM56-3 20K Engine Database — Linear Interpolation</p>
+
+        <div class="calc-row">
+          <div class="calc-field">
+            <label>Landing Weight (KG):</label>
+            <input type="number" id="in-wt" value="52000" min="35000" max="65000" step="100" oninput="runVref()">
+          </div>
+          <div class="calc-field">
+            <label>Flap Configuration:</label>
+            <select id="in-flaps" onchange="runVref()">
+              <option value="40">Flaps 40</option>
+              <option value="30" selected>Flaps 30</option>
+              <option value="15">Flaps 15</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="calc-result">
+          <div>
+            <div style="font-size:0.8rem; color:var(--muted);">COMPUTED TARGET VREF</div>
+            <div style="font-size:0.75rem; color:var(--green); margin-top:2px;">Linear Interpolation Applied</div>
+          </div>
+          <div class="val-speed" id="out-vref">--- KTS</div>
+        </div>
+
+        <div class="limit-warn" id="warn-wt">
+          ⚠ <strong>LIMIT EXCEEDED:</strong> Weight exceeds Max Certified Landing Weight (MLW = 52,300 KG).
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function navTo(screen) {
+      document.getElementById('scr-home').style.display = 'none';
+      document.getElementById('scr-normal').style.display = 'none';
+      document.getElementById('scr-non-normal').style.display = 'none';
+      document.getElementById('scr-calc-vref').style.display = 'none';
+
+      document.getElementById('scr-' + screen).style.display = 'block';
+
+      const backBtn = document.getElementById('btn-back');
+      const crumbs = document.getElementById('crumbs');
+
+      if (screen === 'home') {
+        backBtn.style.display = 'none';
+        crumbs.innerHTML = '<span class="active">Home</span>';
+      } else if (screen === 'normal') {
+        backBtn.style.display = 'inline-block';
+        crumbs.innerHTML = '<span onclick="navTo(\'home\')" style="cursor:pointer">Home</span> / <span class="active">Normal (PI.10-12.3)</span>';
+      } else if (screen === 'non-normal') {
+        backBtn.style.display = 'inline-block';
+        crumbs.innerHTML = '<span onclick="navTo(\'home\')" style="cursor:pointer">Home</span> / <span class="active">Non-Normal (PI.12.4-16.12)</span>';
+      } else if (screen === 'calc-vref') {
+        backBtn.style.display = 'inline-block';
+        crumbs.innerHTML = '<span onclick="navTo(\'home\')" style="cursor:pointer">Home</span> / <span onclick="navTo(\'normal\')" style="cursor:pointer">Normal</span> / <span class="active">VREF Calculator</span>';
+      }
+    }
+
+    function openCalc(type) {
+      if (type === 'vref') {
+        navTo('calc-vref');
+        runVref();
+      } else {
+        alert('Takeoff Speed Module PI.10.1 (20K Rating)');
+      }
+    }
+
+    const db20K = [
+      { wt: 35, f40: 107, f30: 111, f15: 119 },
+      { wt: 40, f40: 115, f30: 119, f15: 128 },
+      { wt: 45, f40: 123, f30: 127, f15: 136 },
+      { wt: 50, f40: 131, f30: 134, f15: 144 },
+      { wt: 55, f40: 138, f30: 141, f15: 151 },
+      { wt: 60, f40: 146, f30: 147, f15: 158 },
+      { wt: 65, f40: 153, f30: 154, f15: 165 }
+    ];
+
+    function runVref() {
+      const wt = parseFloat(document.getElementById('in-wt').value);
+      const flap = document.getElementById('in-flaps').value;
+      const key = 'f' + flap;
+      const out = document.getElementById('out-vref');
+      const warn = document.getElementById('warn-wt');
+
+      if (isNaN(wt) || wt < 35000 || wt > 65000) {
+        out.innerText = 'OUT OF RANGE';
+        return;
+      }
+
+      warn.style.display = (wt > 52300) ? 'block' : 'none';
+
+      const wtTon = wt / 1000;
+      let low = db20K[0], high = db20K[db20K.length - 1];
+      for (let i = 0; i < db20K.length - 1; i++) {
+        if (wtTon >= db20K[i].wt && wtTon <= db20K[i+1].wt) {
+          low = db20K[i];
+          high = db20K[i+1];
+          break;
+        }
+      }
+
+      const spd = low[key] + (wtTon - low.wt) * (high[key] - low[key]) / (high.wt - low.wt);
+      out.innerText = Math.round(spd) + ' KTS';
+    }
+  </script>
+</body>
+</html>
