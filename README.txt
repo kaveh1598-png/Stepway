@@ -1,4 +1,11 @@
-Smart Sandero v36 - upload ALL 8 files to the GitHub repo (Sandro):
-  index.html  sw.js  version.txt  manifest.webmanifest  icon.png  icon-512.png  nav.html  README.txt
-Check what is live:  https://YOUR-USERNAME.github.io/Sandro/version.txt   (must say v36)
-Open the app:        https://YOUR-USERNAME.github.io/Sandro/?v=27
+Smart Sandero v37 - README
+===========================
+All 9 files are at the FLAT ROOT of this ZIP.
+No subfolders. Upload directly to GitHub repo root.
+
+Files: index.html, sw.js, version.txt, manifest.webmanifest,
+icon.png, icon-512.png, nav.html, README.txt, HANDOFF.txt
+
+Features: Haversine GPS Trip Computer, demo mode, K4M/AL4
+Maintenance Tracker with odometer, service intervals, status,
+JSON backup/restore.

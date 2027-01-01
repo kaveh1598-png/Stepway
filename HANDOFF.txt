@@ -1,0 +1,6 @@
+Smart Sandero v37 - HANDOFF
+============================
+Version: 37
+Flat ZIP: all files at root, no folders.
+New in v37: Trip Computer (Haversine), K4M/AL4 tracker,
+demo mode, JSON backup/restore, service intervals, status dots.
