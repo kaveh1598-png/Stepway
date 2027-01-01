@@ -1,6 +1,50 @@
-Smart Sandero v37 - HANDOFF
-============================
-Version: 37
-Flat ZIP: all files at root, no folders.
-New in v37: Trip Computer (Haversine), K4M/AL4 tracker,
-demo mode, JSON backup/restore, service intervals, status dots.
+SMART SANDERO v37 — TRANSFER HANDOFF NOTES
+==========================================
+
+PURPOSE
+Smart Sandero web cockpit for 737/airline pilot home screen.
+Single-page PWA with launcher, OBD2, weather, camera, VPN, navigation, settings, trip computer, and maintenance tracking.
+
+VERSION: v37
+
+FILE LIST (9 files):
+  README.txt
+  HANDOFF.txt
+  icon-512.png
+  icon.png
+  index.html
+  manifest.webmanifest
+  nav.html
+  sw.js
+  version.txt
+
+WHAT CHANGED IN v37 (Trip Computer & Maintenance Assistant):
+  - Trip Computer IIFE injected before final </script> in index.html
+  - Tracks trip start/end with GPS, distance (Haversine), duration, fuel cost
+  - Maintenance Assistant: 12 tracked items with interval-based alerts
+  - Auto-save to localStorage (ss_trips, ss_maint, ss_tripCount)
+  - UI panel with trip history and maintenance status indicators
+  - sw.js cache key: sandero-v37
+
+DEPLOY INSTRUCTIONS:
+  1. GitHub repo: Sandro
+  2. Enable GitHub Pages (main branch / root)
+  3. Upload all 9 files to repo root
+  4. Verify version.txt contains "v37"
+  5. Cache key in sw.js: sandero-v37
+  6. Test: open on iPhone Safari, Add to Home Screen
+
+PENDING WORK / BACKLOG:
+  - QRH (Quick Reference Handbook) digital lookup
+  - ECAM320-style alert page with system status
+  - B737-300 performance calculations (flaps, V-speeds, fuel)
+  - ADS-B Out transponder documentation
+  - Offline maps improvement (region-based tiles)
+  - Weather radar overlay
+  - Checklist automation
+
+NOTES:
+  - No build step required; static files served directly
+  - Service worker caches all assets under sandero-v37
+  - All navigation is client-side JS (no framework)
+  - Trip Computer IIFE is ~13KB, injected at end of index.html script block

@@ -1,6 +1,35 @@
-// Smart Sandero v37 Service Worker
-var CACHE_NAME='sandero-v37';
-var URLS=['./','./index.html','./nav.html','./manifest.webmanifest','./version.txt','./icon.png','./icon-512.png','./README.txt','./HANDOFF.txt'];
-self.addEventListener('install',function(e){e.waitUntil(caches.open(CACHE_NAME).then(function(c){return c.addAll(URLS)}));self.skipWaiting();});
-self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==CACHE_NAME}).map(function(k){return caches.delete(k)}))}));self.clients.claim();});
-self.addEventListener('fetch',function(e){e.respondWith(caches.match(e.request).then(function(r){return r||fetch(e.request)}));});
+// Smart Sandero service worker: keeps the app and map files for offline use.
+const V = 'sandero-v37';
+const MAP_HOSTS = ['tiles.openfreemap.org', 'cdn.jsdelivr.net', 'unpkg.com', 'cdnjs.cloudflare.com'];
+self.addEventListener('install', () => { self.skipWaiting(); });
+self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
+async function netFirst(r, fresh) {
+  const c = await caches.open(V);
+  try {
+    const res = fresh ? await fetch(r.url, { cache: 'no-cache' }) : await fetch(r);
+    if (res && (res.ok || res.type === 'opaque')) c.put(r, res.clone());
+    return res;
+  } catch (err) {
+    const m = await c.match(r, { ignoreSearch: true });
+    if (m) return m;
+    throw err;
+  }
+}
+async function cacheFirst(r) {
+  const c = await caches.open(V);
+  const m = await c.match(r);
+  if (m) return m;
+  const res = await fetch(r);
+  if (res && (res.ok || res.type === 'opaque')) c.put(r, res.clone());
+  return res;
+}
+self.addEventListener('fetch', e => {
+  const r = e.request;
+  if (r.method !== 'GET') return;
+  const u = new URL(r.url);
+  if (u.origin === location.origin) { e.respondWith(netFirst(r, true)); return; }
+  if (MAP_HOSTS.indexOf(u.hostname) >= 0) {
+    const meta = /\/styles\//.test(u.pathname) || /\/planet$/.test(u.pathname) || /\.json$/.test(u.pathname);
+    e.respondWith(meta ? netFirst(r) : cacheFirst(r));
+  }
+});
